@@ -3,14 +3,17 @@ import {
     History,
     LayoutDashboard,
     LogOut,
+    MailWarning,
     Settings,
     ShieldCheck,
+    User,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { AppLogo } from '@/components/AppLogo';
 import { ColorThemeDropdown } from '@/components/ColorThemeDropdown';
+import { EmailVerificationDialog } from '@/components/EmailVerificationDialog';
 import { StableButtonLabel } from '@/components/StableButtonLabel';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import {
@@ -24,6 +27,7 @@ import {
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -67,6 +71,11 @@ const NAV_ITEMS = [
         icon: History,
     },
     {
+        title: 'Profil',
+        to: '/profile',
+        icon: User,
+    },
+    {
         title: 'Pengaturan',
         to: '/settings',
         icon: Settings,
@@ -82,7 +91,8 @@ const PAGE_TITLES: Record<string, string> = {
     '/dashboard': 'Dashboard Hari Ini',
     '/schedules': 'Jadwal Kegiatan',
     '/logs': 'Riwayat Notifikasi WhatsApp',
-    '/settings': 'Pengaturan Profil & Tampilan',
+    '/profile': 'Profil Saya',
+    '/settings': 'Pengaturan Aplikasi',
     '/security': 'Keamanan & Sesi Aktif',
 };
 
@@ -114,6 +124,8 @@ export function AppLayout() {
               : location.pathname.startsWith('/schedules/')
                 ? 'Detail Jadwal Kegiatan'
                 : (PAGE_TITLES[location.pathname] ?? 'SIGAP');
+
+    const [verifyEmailOpen, setVerifyEmailOpen] = useState(false);
 
     const initials = (user?.name ?? 'KB')
         .split(' ')
@@ -242,6 +254,13 @@ export function AppLayout() {
                                     </DropdownMenuLabel>
                                     <DropdownMenuSeparator />
                                     <DropdownMenuItem
+                                        onClick={() => navigate('/profile')}
+                                        className="cursor-pointer"
+                                    >
+                                        <User className="mr-2 size-4" />
+                                        Profil
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
                                         onClick={() => navigate('/settings')}
                                         className="cursor-pointer"
                                     >
@@ -284,6 +303,27 @@ export function AppLayout() {
                         <ThemeToggle />
                     </div>
                 </header>
+                {user && !user.email_verified && (
+                    <div className="mx-4 mt-1 flex flex-col gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm sm:flex-row sm:items-center sm:justify-between md:mx-6">
+                        <div className="flex items-start gap-2.5 sm:items-center">
+                            <MailWarning className="mt-0.5 size-4 shrink-0 text-amber-600 sm:mt-0 dark:text-amber-400" />
+                            <p className="text-xs leading-relaxed text-foreground sm:text-sm">
+                                Email <strong>{user.email}</strong> belum
+                                terverifikasi. Verifikasi email agar fitur Lupa
+                                Kata Sandi dapat digunakan.
+                            </p>
+                        </div>
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="w-full shrink-0 border-amber-500/40 bg-background sm:w-auto"
+                            onClick={() => setVerifyEmailOpen(true)}
+                        >
+                            Verifikasi Email
+                        </Button>
+                    </div>
+                )}
                 <main className="min-w-0 flex-1 overflow-x-hidden p-4 md:p-6">
                     <Outlet />
                 </main>
@@ -319,6 +359,14 @@ export function AppLayout() {
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
+
+            {user && (
+                <EmailVerificationDialog
+                    open={verifyEmailOpen}
+                    onOpenChange={setVerifyEmailOpen}
+                    email={user.email}
+                />
+            )}
         </SidebarProvider>
     );
 }

@@ -13,10 +13,14 @@ export interface User {
     username: string;
     title: string;
     email: string;
+    email_verified: boolean;
+    email_verified_at: string | null;
     phone_number: string | null;
     whatsapp_notifications_enabled: boolean;
     daily_summary_time: string;
     whatsapp_test_cooldown_seconds?: number;
+    email_verification_cooldown_seconds?: number;
+    email_change_cooldown_seconds?: number;
 }
 
 export interface Schedule {

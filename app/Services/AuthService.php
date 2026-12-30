@@ -11,6 +11,7 @@ class AuthService
 {
     public function __construct(
         private readonly SettingsService $settingsService,
+        private readonly EmailOtpService $emailOtpService,
     ) {}
 
     /**
@@ -65,10 +66,14 @@ class AuthService
             'username' => $user->username,
             'title' => $user->title,
             'email' => $user->email,
+            'email_verified' => $user->email_verified_at !== null,
+            'email_verified_at' => $user->email_verified_at?->toIso8601String(),
             'phone_number' => $user->phone_number,
             'whatsapp_notifications_enabled' => $user->whatsapp_notifications_enabled,
             'daily_summary_time' => substr((string) $user->daily_summary_time, 0, 5),
             'whatsapp_test_cooldown_seconds' => $this->settingsService->getWhatsappTestCooldownSeconds($user),
+            'email_verification_cooldown_seconds' => $this->emailOtpService->getResendCooldownSeconds($user, 'verify_email'),
+            'email_change_cooldown_seconds' => $this->emailOtpService->getResendCooldownSeconds($user, 'change_email'),
         ];
     }
 }

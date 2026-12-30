@@ -123,3 +123,108 @@ export function useLogoutOtherSessions() {
         },
     });
 }
+
+export function useSendEmailVerificationOtp() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: () =>
+            apiRequest<{ message: string; retry_after?: number }>(
+                '/api/email/verification-otp',
+                { method: 'POST' },
+            ),
+        onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
+        },
+        onError: () => {
+            void queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
+        },
+    });
+}
+
+export function useVerifyEmailOtp() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (code: string) =>
+            apiRequest<{ message: string; user: User }>(
+                '/api/email/verify-otp',
+                {
+                    method: 'POST',
+                    body: { code },
+                },
+            ),
+        onSuccess: (data) => {
+            queryClient.setQueryData(AUTH_QUERY_KEY, data.user);
+            void queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
+        },
+    });
+}
+
+export function useRequestEmailChangeOtp() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (email: string) =>
+            apiRequest<{ message: string; retry_after?: number }>(
+                '/api/settings/email/request-otp',
+                {
+                    method: 'POST',
+                    body: { email },
+                },
+            ),
+        onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
+        },
+        onError: () => {
+            void queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
+        },
+    });
+}
+
+export function useVerifyEmailChangeOtp() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (payload: { email: string; code: string }) =>
+            apiRequest<{ message: string; user: User }>(
+                '/api/settings/email/verify-change',
+                {
+                    method: 'POST',
+                    body: payload,
+                },
+            ),
+        onSuccess: (data) => {
+            queryClient.setQueryData(AUTH_QUERY_KEY, data.user);
+            void queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
+        },
+    });
+}
+
+export function useForgotPassword() {
+    return useMutation({
+        mutationFn: (email: string) =>
+            apiRequest<{ message: string; retry_after?: number }>(
+                '/api/forgot-password',
+                {
+                    method: 'POST',
+                    body: { email },
+                },
+            ),
+    });
+}
+
+export function useResetPassword() {
+    return useMutation({
+        mutationFn: (payload: {
+            email: string;
+            code: string;
+            password: string;
+            password_confirmation: string;
+        }) =>
+            apiRequest<{ message: string }>('/api/reset-password', {
+                method: 'POST',
+                body: payload,
+            }),
+    });
+}

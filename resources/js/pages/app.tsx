@@ -10,8 +10,10 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { AppLayout } from '@/layouts/AppLayout';
 import { queryClient } from '@/lib/queryClient';
 import { DashboardPage } from '@/pages/DashboardPage';
+import { ForgotPasswordPage } from '@/pages/ForgotPasswordPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { NotificationLogsPage } from '@/pages/NotificationLogsPage';
+import { ProfilePage } from '@/pages/ProfilePage';
 import { ScheduleDetailPage } from '@/pages/ScheduleDetailPage';
 import { ScheduleFormPage } from '@/pages/ScheduleFormPage';
 import { SchedulesPage } from '@/pages/SchedulesPage';
@@ -38,6 +40,10 @@ export default function App() {
                         <Routes>
                             <Route element={<GuestRoute />}>
                                 <Route path="/login" element={<LoginPage />} />
+                                <Route
+                                    path="/forgot-password"
+                                    element={<ForgotPasswordPage />}
+                                />
                             </Route>
 
                             <Route element={<ProtectedRoute />}>
@@ -65,6 +71,10 @@ export default function App() {
                                     <Route
                                         path="/logs"
                                         element={<NotificationLogsPage />}
+                                    />
+                                    <Route
+                                        path="/profile"
+                                        element={<ProfilePage />}
                                     />
                                     <Route
                                         path="/settings"

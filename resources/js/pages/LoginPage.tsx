@@ -1,7 +1,7 @@
 import { Eye, EyeOff, Loader2, Lock, User as UserIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { AppLogo } from '@/components/AppLogo';
 import { ColorThemeDropdown } from '@/components/ColorThemeDropdown';
@@ -158,6 +158,12 @@ export function LoginPage() {
                                 Ingat sesi saya
                             </Label>
                         </div>
+                        <Link
+                            to="/forgot-password"
+                            className="text-sm font-medium text-primary hover:underline"
+                        >
+                            Lupa kata sandi?
+                        </Link>
                     </div>
 
                     <Button

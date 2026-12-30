@@ -1,4 +1,4 @@
-import { Check, Palette, Send } from 'lucide-react';
+import { BellRing, Check, Palette, Send } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { toast } from 'sonner';
@@ -39,8 +39,6 @@ export function SettingsPage() {
     const updateMutation = useUpdateSettings();
     const testWhatsappMutation = useTestWhatsapp();
 
-    const [name, setName] = useState('');
-    const [title, setTitle] = useState('');
     const [phoneNumber, setPhoneNumber] = useState('');
     const [enabled, setEnabled] = useState(true);
     const [summaryTime, setSummaryTime] = useState('06:30');
@@ -51,8 +49,6 @@ export function SettingsPage() {
 
     useEffect(() => {
         if (user) {
-            setName(user.name);
-            setTitle(user.title);
             setPhoneNumber(user.phone_number ?? '');
             setEnabled(user.whatsapp_notifications_enabled);
             setSummaryTime(user.daily_summary_time || '06:30');
@@ -91,12 +87,15 @@ export function SettingsPage() {
 
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+        if (!user) {
+            return;
+        }
         setErrorMessage(null);
 
         try {
             const res = await updateMutation.mutateAsync({
-                name,
-                title,
+                name: user.name,
+                title: user.title,
                 phone_number: phoneNumber.trim() || null,
                 whatsapp_notifications_enabled: enabled,
                 daily_summary_time: summaryTime,
@@ -141,7 +140,7 @@ export function SettingsPage() {
         <div className="max-w-2xl space-y-8">
             <div>
                 <h2 className="text-xl font-semibold tracking-tight">
-                    Pengaturan Profil &amp; Tampilan
+                    Pengaturan Aplikasi
                 </h2>
                 <p className="text-sm text-muted-foreground">
                     Atur nomor WhatsApp tujuan, jam pengingat pagi (WIB), dan
@@ -153,8 +152,9 @@ export function SettingsPage() {
 
             <section className="space-y-4">
                 <div>
-                    <h3 className="text-base font-semibold">
-                        Profil &amp; Jadwal Pengingat Pagi
+                    <h3 className="flex items-center gap-2 text-base font-semibold">
+                        <BellRing className="size-4" />
+                        <span>Pengingat WhatsApp (Fonnte)</span>
                     </h3>
                     <p className="text-sm text-muted-foreground">
                         Sistem hanya mengirim 1 pesan ringkasan per hari pada
@@ -171,28 +171,6 @@ export function SettingsPage() {
                             <AlertDescription>{errorMessage}</AlertDescription>
                         </Alert>
                     )}
-
-                    <div className="space-y-2">
-                        <Label htmlFor="name">Nama Lengkap</Label>
-                        <Input
-                            id="name"
-                            placeholder="Masukkan nama lengkap"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            required
-                        />
-                    </div>
-
-                    <div className="space-y-2">
-                        <Label htmlFor="title">Jabatan</Label>
-                        <Input
-                            id="title"
-                            placeholder="Masukkan jabatan"
-                            value={title}
-                            onChange={(e) => setTitle(e.target.value)}
-                            required
-                        />
-                    </div>
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="space-y-2">
@@ -266,7 +244,7 @@ export function SettingsPage() {
                         </h3>
                         <p className="text-xs text-muted-foreground">
                             Kirim pesan percobaan langsung ke nomor WhatsApp
-                            yang tersimpan.
+                            yang tersimpan (jeda 1 menit per uji coba).
                         </p>
                     </div>
                     <Button

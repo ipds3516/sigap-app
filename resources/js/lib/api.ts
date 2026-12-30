@@ -1,16 +1,19 @@
 export class ApiError extends Error {
     public status: number;
     public errors?: Record<string, string[]>;
+    public retryAfter?: number;
 
     constructor(
         message: string,
         status: number,
         errors?: Record<string, string[]>,
+        retryAfter?: number,
     ) {
         super(message);
         this.name = 'ApiError';
         this.status = status;
         this.errors = errors;
+        this.retryAfter = retryAfter;
     }
 }
 
@@ -83,7 +86,14 @@ export async function apiRequest<T>(
             (response.status === 419
                 ? 'Sesi kedaluwarsa, silakan muat ulang halaman.'
                 : 'Terjadi kesalahan pada server.');
-        throw new ApiError(message, response.status, data?.errors);
+        const headerRetryAfter = response.headers.get('Retry-After');
+        const retryAfter =
+            typeof data?.retry_after === 'number'
+                ? data.retry_after
+                : headerRetryAfter && Number.isFinite(Number(headerRetryAfter))
+                  ? Number(headerRetryAfter)
+                  : undefined;
+        throw new ApiError(message, response.status, data?.errors, retryAfter);
     }
 
     return data as T;

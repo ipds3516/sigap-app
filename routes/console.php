@@ -8,8 +8,8 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('reminders:dispatch')->everyMinute()->withoutOverlapping();
+Schedule::command('reminders:dispatch')->everyMinute()->withoutOverlapping(2);
 
 Schedule::command('queue:work --stop-when-empty --tries=3 --max-time=50')
     ->everyMinute()
-    ->withoutOverlapping();
+    ->withoutOverlapping(2);

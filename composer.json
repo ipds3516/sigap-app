@@ -15,6 +15,7 @@
         "laravel/sanctum": "^4.5",
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.14",
+        "resend/resend-php": "^1.23",
         "symfony/html-sanitizer": "^8.2"
     },
     "require-dev": {
