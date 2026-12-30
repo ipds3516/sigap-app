@@ -389,14 +389,14 @@ export function NotificationLogsPage() {
                         )}
                     </div>
 
-                    <div className="flex items-center justify-end gap-1 self-end rounded-lg border p-1 sm:self-auto">
+                    <div className="flex w-fit items-center justify-end gap-1 self-end rounded-full border p-1 sm:self-auto">
                         <Button
                             type="button"
                             size="sm"
                             variant={
                                 displayStyle === 'table' ? 'secondary' : 'ghost'
                             }
-                            className="h-7 px-2.5 text-xs"
+                            className="h-7 rounded-full px-2.5 text-xs"
                             onClick={() => setDisplayStyle('table')}
                         >
                             <Table2 className="mr-1.5 size-3.5" />
@@ -408,7 +408,7 @@ export function NotificationLogsPage() {
                             variant={
                                 displayStyle === 'grid' ? 'secondary' : 'ghost'
                             }
-                            className="h-7 px-2.5 text-xs"
+                            className="h-7 rounded-full px-2.5 text-xs"
                             onClick={() => setDisplayStyle('grid')}
                         >
                             <LayoutGrid className="mr-1.5 size-3.5" />

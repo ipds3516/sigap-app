@@ -430,7 +430,7 @@ export function SchedulesPage() {
                                 </TabsList>
                             </Tabs>
 
-                            <div className="flex items-center justify-end gap-1 rounded-lg border p-1">
+                            <div className="flex w-fit items-center justify-end gap-1 self-end rounded-full border p-1 lg:self-auto">
                                 <Button
                                     type="button"
                                     size="sm"
@@ -439,7 +439,7 @@ export function SchedulesPage() {
                                             ? 'secondary'
                                             : 'ghost'
                                     }
-                                    className="h-7 px-2.5 text-xs"
+                                    className="h-7 rounded-full px-2.5 text-xs"
                                     onClick={() => setDisplayStyle('table')}
                                 >
                                     <Table2 className="mr-1.5 size-3.5" />
@@ -453,7 +453,7 @@ export function SchedulesPage() {
                                             ? 'secondary'
                                             : 'ghost'
                                     }
-                                    className="h-7 px-2.5 text-xs"
+                                    className="h-7 rounded-full px-2.5 text-xs"
                                     onClick={() => setDisplayStyle('grid')}
                                 >
                                     <LayoutGrid className="mr-1.5 size-3.5" />
