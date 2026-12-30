@@ -15,6 +15,24 @@ import { useAuthUser } from '@/hooks/useAuth';
 import { useTestWhatsapp, useUpdateSettings } from '@/hooks/useNotifications';
 import { ApiError } from '@/lib/api';
 
+const WA_TEST_COOLDOWN_KEY = 'wa-test-cooldown-until';
+
+function getStoredCooldownSeconds(): number {
+    try {
+        const raw = localStorage.getItem(WA_TEST_COOLDOWN_KEY);
+        if (!raw) {
+            return 0;
+        }
+        const until = Number(raw);
+        if (!Number.isFinite(until)) {
+            return 0;
+        }
+        return Math.max(0, Math.ceil((until - Date.now()) / 1000));
+    } catch {
+        return 0;
+    }
+}
+
 export function SettingsPage() {
     const { data: user } = useAuthUser();
     const { colorTheme, setColorTheme } = useTheme();
@@ -27,6 +45,9 @@ export function SettingsPage() {
     const [enabled, setEnabled] = useState(true);
     const [summaryTime, setSummaryTime] = useState('06:30');
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const [cooldownSeconds, setCooldownSeconds] = useState<number>(() =>
+        getStoredCooldownSeconds(),
+    );
 
     useEffect(() => {
         if (user) {
@@ -35,8 +56,38 @@ export function SettingsPage() {
             setPhoneNumber(user.phone_number ?? '');
             setEnabled(user.whatsapp_notifications_enabled);
             setSummaryTime(user.daily_summary_time || '06:30');
+
+            const serverCooldown = user.whatsapp_test_cooldown_seconds ?? 0;
+            if (serverCooldown > 0) {
+                try {
+                    localStorage.setItem(
+                        WA_TEST_COOLDOWN_KEY,
+                        String(Date.now() + serverCooldown * 1000),
+                    );
+                } catch {
+                    // ignore storage failures
+                }
+                setCooldownSeconds((prev) => Math.max(prev, serverCooldown));
+            }
         }
     }, [user]);
+
+    useEffect(() => {
+        if (cooldownSeconds <= 0) {
+            try {
+                localStorage.removeItem(WA_TEST_COOLDOWN_KEY);
+            } catch {
+                // ignore storage failures
+            }
+            return;
+        }
+
+        const timer = window.setInterval(() => {
+            setCooldownSeconds((prev) => Math.max(0, prev - 1));
+        }, 1000);
+
+        return () => window.clearInterval(timer);
+    }, [cooldownSeconds > 0]);
 
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -66,6 +117,16 @@ export function SettingsPage() {
     const handleTestWhatsapp = async () => {
         try {
             const res = await testWhatsappMutation.mutateAsync();
+            const nextCooldown = res.retry_after ?? 60;
+            try {
+                localStorage.setItem(
+                    WA_TEST_COOLDOWN_KEY,
+                    String(Date.now() + nextCooldown * 1000),
+                );
+            } catch {
+                // ignore storage failures
+            }
+            setCooldownSeconds(nextCooldown);
             toast.success(res.message);
         } catch (error) {
             if (error instanceof ApiError) {
@@ -213,13 +274,23 @@ export function SettingsPage() {
                         variant="outline"
                         className="w-full sm:w-auto"
                         onClick={() => void handleTestWhatsapp()}
-                        disabled={testWhatsappMutation.isPending}
+                        disabled={
+                            testWhatsappMutation.isPending ||
+                            cooldownSeconds > 0
+                        }
                     >
                         <Send className="mr-2 size-4" />
                         <StableButtonLabel
-                            loading={testWhatsappMutation.isPending}
+                            loading={
+                                testWhatsappMutation.isPending ||
+                                cooldownSeconds > 0
+                            }
                             idle="Kirim Pesan Uji Coba WA"
-                            active="Mengirim..."
+                            active={
+                                testWhatsappMutation.isPending
+                                    ? 'Mengirim...'
+                                    : `Tunggu ${cooldownSeconds} detik`
+                            }
                         />
                     </Button>
                 </div>

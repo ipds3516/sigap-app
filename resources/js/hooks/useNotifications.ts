@@ -84,9 +84,12 @@ export function useTestWhatsapp() {
 
     return useMutation({
         mutationFn: () =>
-            apiRequest<{ message: string }>('/api/settings/test-whatsapp', {
-                method: 'POST',
-            }),
+            apiRequest<{ message: string; retry_after?: number }>(
+                '/api/settings/test-whatsapp',
+                {
+                    method: 'POST',
+                },
+            ),
         onSuccess: () => {
             void queryClient.invalidateQueries({
                 queryKey: NOTIFICATION_LOGS_QUERY_KEY,
@@ -94,10 +97,16 @@ export function useTestWhatsapp() {
             void queryClient.invalidateQueries({
                 queryKey: DASHBOARD_QUERY_KEY,
             });
+            void queryClient.invalidateQueries({
+                queryKey: AUTH_QUERY_KEY,
+            });
         },
         onError: () => {
             void queryClient.invalidateQueries({
                 queryKey: NOTIFICATION_LOGS_QUERY_KEY,
+            });
+            void queryClient.invalidateQueries({
+                queryKey: AUTH_QUERY_KEY,
             });
         },
     });

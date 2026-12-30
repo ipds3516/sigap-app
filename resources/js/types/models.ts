@@ -16,6 +16,7 @@ export interface User {
     phone_number: string | null;
     whatsapp_notifications_enabled: boolean;
     daily_summary_time: string;
+    whatsapp_test_cooldown_seconds?: number;
 }
 
 export interface Schedule {

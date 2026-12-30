@@ -56,9 +56,15 @@ class SettingsController extends Controller
 
         $result = $this->settingsService->sendTestWhatsapp($user);
 
-        return response()->json([
+        $payload = [
             'message' => $result['message'],
-        ], $result['status']);
+        ];
+
+        if (isset($result['retry_after'])) {
+            $payload['retry_after'] = $result['retry_after'];
+        }
+
+        return response()->json($payload, $result['status']);
     }
 
     /**

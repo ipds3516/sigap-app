@@ -79,7 +79,21 @@ test('user can update settings and send test whatsapp message', function (): voi
 
     $this->actingAs($user)
         ->postJson('/api/settings/test-whatsapp')
-        ->assertOk();
+        ->assertOk()
+        ->assertJsonPath('retry_after', 60);
+
+    // Immediate retry within 60 seconds is rejected with 429 and /api/user exposes remaining cooldown
+    $this->actingAs($user)
+        ->postJson('/api/settings/test-whatsapp')
+        ->assertStatus(429)
+        ->assertJsonStructure(['message', 'retry_after']);
+
+    $userCooldown = $this->actingAs($user)
+        ->getJson('/api/user')
+        ->assertOk()
+        ->json('user.whatsapp_test_cooldown_seconds');
+
+    expect($userCooldown)->toBeInt()->toBeGreaterThan(0)->toBeLessThanOrEqual(60);
 
     $this->actingAs($user)
         ->getJson('/api/notifications/logs')

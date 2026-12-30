@@ -9,6 +9,10 @@ use Illuminate\Validation\ValidationException;
 
 class AuthService
 {
+    public function __construct(
+        private readonly SettingsService $settingsService,
+    ) {}
+
     /**
      * Attempt to authenticate a user via Sanctum stateful session.
      *
@@ -64,6 +68,7 @@ class AuthService
             'phone_number' => $user->phone_number,
             'whatsapp_notifications_enabled' => $user->whatsapp_notifications_enabled,
             'daily_summary_time' => substr((string) $user->daily_summary_time, 0, 5),
+            'whatsapp_test_cooldown_seconds' => $this->settingsService->getWhatsappTestCooldownSeconds($user),
         ];
     }
 }

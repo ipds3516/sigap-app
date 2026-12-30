@@ -5,10 +5,13 @@ namespace App\Services;
 use App\Models\NotificationLog;
 use App\Models\User;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class SettingsService
 {
+    private const WHATSAPP_TEST_COOLDOWN_SECONDS = 60;
+
     public function __construct(
         private readonly FonnteService $fonnteService,
         private readonly DailyReminderService $dailyReminderService,
@@ -37,12 +40,35 @@ class SettingsService
     }
 
     /**
+     * Get remaining cooldown seconds before the user can send another test WhatsApp message.
+     */
+    public function getWhatsappTestCooldownSeconds(User $user): int
+    {
+        $expiresAt = Cache::get($this->whatsappTestCooldownCacheKey($user));
+        if (! is_int($expiresAt)) {
+            return 0;
+        }
+
+        return max(0, $expiresAt - now()->getTimestamp());
+    }
+
+    /**
      * Send a test WhatsApp message via Fonnte and log the result.
      *
-     * @return array{success: bool, message: string, status: int}
+     * @return array{success: bool, message: string, status: int, retry_after?: int}
      */
     public function sendTestWhatsapp(User $user): array
     {
+        $remainingSeconds = $this->getWhatsappTestCooldownSeconds($user);
+        if ($remainingSeconds > 0) {
+            return [
+                'success' => false,
+                'message' => "Tunggu {$remainingSeconds} detik sebelum mengirim pesan uji coba lagi.",
+                'status' => 429,
+                'retry_after' => $remainingSeconds,
+            ];
+        }
+
         if ($user->phone_number === null || trim($user->phone_number) === '') {
             return [
                 'success' => false,
@@ -82,11 +108,24 @@ class SettingsService
             ];
         }
 
+        $cooldownSeconds = self::WHATSAPP_TEST_COOLDOWN_SECONDS;
+        Cache::put(
+            $this->whatsappTestCooldownCacheKey($user),
+            now()->addSeconds($cooldownSeconds)->getTimestamp(),
+            $cooldownSeconds,
+        );
+
         return [
             'success' => true,
             'message' => 'Pesan uji coba WhatsApp berhasil dikirim ke '.$user->phone_number.'.',
             'status' => 200,
+            'retry_after' => $cooldownSeconds,
         ];
+    }
+
+    private function whatsappTestCooldownCacheKey(User $user): string
+    {
+        return "whatsapp_test_cooldown:{$user->id}";
     }
 
     /**
