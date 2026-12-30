@@ -4,17 +4,18 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\AuthService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    public function __construct(
+        private readonly AuthService $authService,
+    ) {}
+
     /**
      * Authenticate user via Sanctum SPA stateful session.
-     *
-     * @throws ValidationException
      */
     public function login(Request $request): JsonResponse
     {
@@ -27,27 +28,16 @@ class AuthController extends Controller
             'username.regex' => 'Format username tidak valid.',
         ]);
 
-        $remember = (bool) ($credentials['remember'] ?? false);
-
-        if (! Auth::attempt([
-            'username' => $credentials['username'],
-            'password' => $credentials['password'],
-        ], $remember)) {
-            throw ValidationException::withMessages([
-                'username' => ['Username atau kata sandi yang Anda masukkan tidak sesuai.'],
-            ]);
-        }
-
-        if ($request->hasSession()) {
-            $request->session()->regenerate();
-        }
-
-        /** @var User $user */
-        $user = $request->user();
+        $user = $this->authService->attemptLogin(
+            $request,
+            (string) $credentials['username'],
+            (string) $credentials['password'],
+            (bool) ($credentials['remember'] ?? false),
+        );
 
         return response()->json([
             'message' => 'Berhasil masuk.',
-            'user' => $this->formatUser($user),
+            'user' => $this->authService->formatUser($user),
         ]);
     }
 
@@ -60,7 +50,7 @@ class AuthController extends Controller
         $user = $request->user();
 
         return response()->json([
-            'user' => $this->formatUser($user),
+            'user' => $this->authService->formatUser($user),
         ]);
     }
 
@@ -69,32 +59,10 @@ class AuthController extends Controller
      */
     public function logout(Request $request): JsonResponse
     {
-        Auth::guard('web')->logout();
-
-        if ($request->hasSession()) {
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-        }
+        $this->authService->logout($request);
 
         return response()->json([
             'message' => 'Berhasil keluar.',
         ]);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function formatUser(User $user): array
-    {
-        return [
-            'id' => $user->id,
-            'name' => $user->name,
-            'username' => $user->username,
-            'title' => $user->title,
-            'email' => $user->email,
-            'phone_number' => $user->phone_number,
-            'whatsapp_notifications_enabled' => $user->whatsapp_notifications_enabled,
-            'daily_summary_time' => substr((string) $user->daily_summary_time, 0, 5),
-        ];
     }
 }
