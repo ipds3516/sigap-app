@@ -246,12 +246,7 @@ export function SettingsPage() {
                                         ? 'border-primary ring-1 ring-primary'
                                         : ''
                                 }`}
-                                onClick={() => {
-                                    setColorTheme(item.id);
-                                    toast.success(
-                                        `Tema "${item.name}" diterapkan.`,
-                                    );
-                                }}
+                                onClick={() => setColorTheme(item.id)}
                             >
                                 <div className="flex w-full items-center justify-between gap-1.5">
                                     <span className="truncate text-xs font-semibold">

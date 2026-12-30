@@ -1,5 +1,4 @@
 import { Check, Palette } from 'lucide-react';
-import { toast } from 'sonner';
 import { COLOR_THEMES, useTheme } from '@/components/ThemeProvider';
 import { Button } from '@/components/ui/button';
 import {
@@ -35,12 +34,7 @@ export function ColorThemeDropdown() {
                     return (
                         <DropdownMenuItem
                             key={item.id}
-                            onClick={() => {
-                                setColorTheme(item.id);
-                                toast.success(
-                                    `Tema "${item.name}" diterapkan.`,
-                                );
-                            }}
+                            onClick={() => setColorTheme(item.id)}
                             className="flex cursor-pointer items-center justify-between gap-2"
                         >
                             <div className="flex items-center gap-2">
