@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use stdClass;
 
@@ -208,6 +209,10 @@ class SettingsController extends Controller
                 'message' => 'Sesi tidak ditemukan.',
             ], 404);
         }
+
+        // Invalidate remember-me cookies so the revoked device cannot silently re-authenticate.
+        $user->setRememberToken(Str::random(60));
+        $user->save();
 
         return response()->json([
             'message' => 'Sesi perangkat berhasil dikeluarkan.',

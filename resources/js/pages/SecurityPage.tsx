@@ -47,6 +47,9 @@ export function SecurityPage() {
     const [logoutOthersError, setLogoutOthersError] = useState<string | null>(
         null,
     );
+    const [revokingSessionId, setRevokingSessionId] = useState<string | null>(
+        null,
+    );
 
     const handlePasswordSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -75,6 +78,7 @@ export function SecurityPage() {
     };
 
     const handleRevokeSession = async (sessionId: string) => {
+        setRevokingSessionId(sessionId);
         try {
             const res = await revokeSessionMutation.mutateAsync(sessionId);
             toast.success(res.message);
@@ -84,6 +88,8 @@ export function SecurityPage() {
             } else {
                 toast.error('Gagal mengeluarkan sesi perangkat.');
             }
+        } finally {
+            setRevokingSessionId(null);
         }
     };
 
@@ -290,11 +296,15 @@ export function SecurityPage() {
                                                 )
                                             }
                                             disabled={
+                                                revokingSessionId ===
+                                                    session.id ||
                                                 revokeSessionMutation.isPending
                                             }
                                         >
                                             <LogOut className="mr-1.5 size-3.5" />
-                                            Keluar
+                                            {revokingSessionId === session.id
+                                                ? 'Mengeluarkan...'
+                                                : 'Keluar'}
                                         </Button>
                                     )}
                                 </div>

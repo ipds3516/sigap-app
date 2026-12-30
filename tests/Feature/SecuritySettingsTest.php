@@ -39,7 +39,9 @@ test('password update fails when current password is incorrect', function (): vo
 });
 
 test('user can list only their own active sessions and revoke another session', function (): void {
-    $user = User::factory()->create();
+    $user = User::factory()->create([
+        'remember_token' => 'initial-remember-token',
+    ]);
     $otherUser = User::factory()->create();
 
     DB::table('sessions')->insert([
@@ -81,6 +83,7 @@ test('user can list only their own active sessions and revoke another session', 
 
     $this->assertDatabaseMissing('sessions', ['id' => 'user-other-session']);
     $this->assertDatabaseHas('sessions', ['id' => 'stranger-session']);
+    expect($user->fresh()?->remember_token)->not->toBe('initial-remember-token');
 });
 
 test('user can logout all other sessions with password confirmation', function (): void {
