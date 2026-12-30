@@ -12,6 +12,7 @@ export function useAuthUser() {
             const response = await apiRequest<{ user: User }>('/api/user');
             return response.user;
         },
+        staleTime: 30_000,
         retry: false,
     });
 }
