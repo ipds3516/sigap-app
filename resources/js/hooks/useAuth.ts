@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiRequest } from '@/lib/api';
+import { ApiError, apiRequest } from '@/lib/api';
 import type { User, UserSession } from '@/types/models';
 
 export const AUTH_QUERY_KEY = ['auth', 'user'] as const;
@@ -9,10 +9,19 @@ export function useAuthUser() {
     return useQuery({
         queryKey: AUTH_QUERY_KEY,
         queryFn: async () => {
-            const response = await apiRequest<{ user: User }>('/api/user');
-            return response.user;
+            try {
+                const response = await apiRequest<{ user: User }>('/api/user');
+                return response.user;
+            } catch (error) {
+                if (error instanceof ApiError && error.status === 401) {
+                    return null;
+                }
+                throw error;
+            }
         },
         retry: false,
+        refetchOnWindowFocus: false,
+        staleTime: 1000 * 60 * 5,
     });
 }
 

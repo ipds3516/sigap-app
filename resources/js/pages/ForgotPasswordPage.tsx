@@ -16,11 +16,17 @@ import { useForgotPassword } from '@/hooks/useAuth';
 import { useCooldown } from '@/hooks/useCooldown';
 import { ApiError } from '@/lib/api';
 
+const SENT_EMAIL_STORAGE_KEY = 'forgot-password-sent-email';
+
 export function ForgotPasswordPage() {
     const forgotMutation = useForgotPassword();
 
-    const [email, setEmail] = useState('');
-    const [sentEmail, setSentEmail] = useState<string | null>(null);
+    const [email, setEmail] = useState(
+        () => sessionStorage.getItem(SENT_EMAIL_STORAGE_KEY) ?? '',
+    );
+    const [sentEmail, setSentEmail] = useState<string | null>(() =>
+        sessionStorage.getItem(SENT_EMAIL_STORAGE_KEY),
+    );
     const { seconds: cooldown, startCooldown } = useCooldown(
         'forgot-password-cooldown-until',
     );
@@ -35,6 +41,7 @@ export function ForgotPasswordPage() {
         try {
             const res = await forgotMutation.mutateAsync(targetEmail);
             startCooldown(res.retry_after ?? 60);
+            sessionStorage.setItem(SENT_EMAIL_STORAGE_KEY, targetEmail);
             setSentEmail(targetEmail);
             toast.success(res.message);
         } catch (error) {
@@ -130,6 +137,9 @@ export function ForgotPasswordPage() {
                                 type="button"
                                 className="text-xs font-medium text-muted-foreground hover:text-foreground hover:underline"
                                 onClick={() => {
+                                    sessionStorage.removeItem(
+                                        SENT_EMAIL_STORAGE_KEY,
+                                    );
                                     setSentEmail(null);
                                     setErrorMessage(null);
                                 }}
