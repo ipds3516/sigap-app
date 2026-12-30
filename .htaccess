@@ -1,0 +1,37 @@
+# Disable directory listing and content negotiation
+<IfModule mod_negotiation.c>
+    Options -MultiViews -Indexes
+</IfModule>
+
+<IfModule !mod_negotiation.c>
+    Options -Indexes
+</IfModule>
+
+# Block direct access to sensitive files and dotfiles
+<FilesMatch "(^\.env.*|^\.git.*|^artisan$|^composer\.(json|lock)$|^package(-lock)?\.json$|^phpunit\.xml.*$|^phpstan\.neon.*$|^vite\.config\..*$|^tsconfig\.json$|\.(log|sql|md|yml|yaml|bak|lock|sh)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct access to internal Laravel and build directories
+    RewriteRule ^(app|bootstrap|config|database|node_modules|resources|routes|storage|tests|vendor)(/|$) - [F,L,NC]
+
+    # Force HTTPS in production (skip local development hosts)
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$ [NC]
+    RewriteCond %{HTTP_HOST} !\.test(:\d+)?$ [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Route all requests cleanly into the public/ directory
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
