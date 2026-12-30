@@ -26,7 +26,6 @@ class EmailOtpMail extends Mailable implements ShouldQueue
     {
         $subject = match ($this->purpose) {
             'change_email' => 'Kode OTP Konfirmasi Perubahan Email — SIGAP',
-            'reset_password' => 'Kode OTP Reset Kata Sandi — SIGAP',
             default => 'Kode OTP Verifikasi Email — SIGAP',
         };
 

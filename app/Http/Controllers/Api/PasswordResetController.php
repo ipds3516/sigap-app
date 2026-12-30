@@ -15,7 +15,7 @@ class PasswordResetController extends Controller
     ) {}
 
     /**
-     * Send a 6-digit OTP to the user's verified email for password reset.
+     * Send a password reset link to the user's verified email.
      */
     public function forgotPassword(Request $request): JsonResponse
     {
@@ -26,7 +26,7 @@ class PasswordResetController extends Controller
             'email.email' => 'Format alamat email tidak valid.',
         ]);
 
-        $result = $this->passwordResetService->sendResetOtp((string) $validated['email']);
+        $result = $this->passwordResetService->sendResetLink((string) $validated['email']);
 
         $payload = ['message' => $result['message']];
         if (isset($result['retry_after'])) {
@@ -37,26 +37,25 @@ class PasswordResetController extends Controller
     }
 
     /**
-     * Reset the user's password after verifying the 6-digit email OTP.
+     * Reset the user's password after verifying the reset token from the link.
      */
     public function resetPassword(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'email' => ['required', 'string', 'email', 'max:255'],
-            'code' => ['required', 'string', 'digits:6'],
+            'token' => ['required', 'string'],
             'password' => ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()],
         ], [
             'email.required' => 'Alamat email wajib diisi.',
             'email.email' => 'Format alamat email tidak valid.',
-            'code.required' => 'Kode OTP wajib diisi.',
-            'code.digits' => 'Kode OTP harus terdiri dari 6 digit angka.',
+            'token.required' => 'Token reset kata sandi tidak valid.',
             'password.required' => 'Kata sandi baru wajib diisi.',
             'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
         ]);
 
         $this->passwordResetService->resetPassword(
             (string) $validated['email'],
-            (string) $validated['code'],
+            (string) $validated['token'],
             (string) $validated['password'],
         );
 

@@ -218,7 +218,7 @@ export function useResetPassword() {
     return useMutation({
         mutationFn: (payload: {
             email: string;
-            code: string;
+            token: string;
             password: string;
             password_confirmation: string;
         }) =>

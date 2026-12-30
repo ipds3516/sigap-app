@@ -14,6 +14,7 @@ import { ForgotPasswordPage } from '@/pages/ForgotPasswordPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { NotificationLogsPage } from '@/pages/NotificationLogsPage';
 import { ProfilePage } from '@/pages/ProfilePage';
+import { ResetPasswordPage } from '@/pages/ResetPasswordPage';
 import { ScheduleDetailPage } from '@/pages/ScheduleDetailPage';
 import { ScheduleFormPage } from '@/pages/ScheduleFormPage';
 import { SchedulesPage } from '@/pages/SchedulesPage';
@@ -43,6 +44,10 @@ export default function App() {
                                 <Route
                                     path="/forgot-password"
                                     element={<ForgotPasswordPage />}
+                                />
+                                <Route
+                                    path="/reset-password"
+                                    element={<ResetPasswordPage />}
                                 />
                             </Route>
 
