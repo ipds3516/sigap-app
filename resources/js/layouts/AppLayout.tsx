@@ -11,6 +11,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { AppLogo } from '@/components/AppLogo';
 import { ColorThemeDropdown } from '@/components/ColorThemeDropdown';
+import { StableButtonLabel } from '@/components/StableButtonLabel';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import {
     AlertDialog,
@@ -309,9 +310,11 @@ export function AppLayout() {
                             disabled={logoutMutation.isPending}
                             className="text-destructive-foreground bg-destructive hover:bg-destructive/90"
                         >
-                            {logoutMutation.isPending
-                                ? 'Memproses...'
-                                : 'Keluar'}
+                            <StableButtonLabel
+                                loading={logoutMutation.isPending}
+                                idle="Keluar"
+                                active="Memproses..."
+                            />
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>

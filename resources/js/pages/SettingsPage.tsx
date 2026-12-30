@@ -2,6 +2,7 @@ import { Check, Palette, Send } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { toast } from 'sonner';
+import { StableButtonLabel } from '@/components/StableButtonLabel';
 import { COLOR_THEMES, useTheme } from '@/components/ThemeProvider';
 import { TimePicker } from '@/components/TimePicker';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -186,9 +187,11 @@ export function SettingsPage() {
                             className="w-full sm:w-auto"
                             disabled={updateMutation.isPending}
                         >
-                            {updateMutation.isPending
-                                ? 'Menyimpan...'
-                                : 'Simpan Pengaturan'}
+                            <StableButtonLabel
+                                loading={updateMutation.isPending}
+                                idle="Simpan Pengaturan"
+                                active="Menyimpan..."
+                            />
                         </Button>
                     </div>
                 </form>
@@ -213,9 +216,11 @@ export function SettingsPage() {
                         disabled={testWhatsappMutation.isPending}
                     >
                         <Send className="mr-2 size-4" />
-                        {testWhatsappMutation.isPending
-                            ? 'Mengirim...'
-                            : 'Kirim Pesan Uji Coba WA'}
+                        <StableButtonLabel
+                            loading={testWhatsappMutation.isPending}
+                            idle="Kirim Pesan Uji Coba WA"
+                            active="Mengirim..."
+                        />
                     </Button>
                 </div>
             </section>

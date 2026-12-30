@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { DatePicker } from '@/components/DatePicker';
 import { RichTextEditor } from '@/components/RichTextEditor';
+import { StableButtonLabel } from '@/components/StableButtonLabel';
 import { TimePicker } from '@/components/TimePicker';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -450,11 +451,11 @@ export function ScheduleFormPage() {
                         className="w-full sm:w-auto"
                         disabled={isSaving}
                     >
-                        {isSaving
-                            ? 'Menyimpan...'
-                            : isEdit
-                              ? 'Simpan Perubahan'
-                              : 'Tambah Jadwal'}
+                        <StableButtonLabel
+                            loading={isSaving}
+                            idle={isEdit ? 'Simpan Perubahan' : 'Tambah Jadwal'}
+                            active="Menyimpan..."
+                        />
                     </Button>
                 </div>
             </form>

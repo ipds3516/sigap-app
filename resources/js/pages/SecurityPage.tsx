@@ -8,6 +8,7 @@ import {
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { toast } from 'sonner';
+import { StableButtonLabel } from '@/components/StableButtonLabel';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -204,9 +205,11 @@ export function SecurityPage() {
                         className="w-full sm:w-auto"
                         disabled={updatePasswordMutation.isPending}
                     >
-                        {updatePasswordMutation.isPending
-                            ? 'Memperbarui...'
-                            : 'Perbarui Kata Sandi'}
+                        <StableButtonLabel
+                            loading={updatePasswordMutation.isPending}
+                            idle="Perbarui Kata Sandi"
+                            active="Memperbarui..."
+                        />
                     </Button>
                 </form>
             </section>
@@ -302,9 +305,14 @@ export function SecurityPage() {
                                             }
                                         >
                                             <LogOut className="mr-1.5 size-3.5" />
-                                            {revokingSessionId === session.id
-                                                ? 'Mengeluarkan...'
-                                                : 'Keluar'}
+                                            <StableButtonLabel
+                                                loading={
+                                                    revokingSessionId ===
+                                                    session.id
+                                                }
+                                                idle="Keluar"
+                                                active="Mengeluarkan..."
+                                            />
                                         </Button>
                                     )}
                                 </div>
@@ -383,9 +391,11 @@ export function SecurityPage() {
                                 variant="destructive"
                                 disabled={logoutOtherMutation.isPending}
                             >
-                                {logoutOtherMutation.isPending
-                                    ? 'Memproses...'
-                                    : 'Keluarkan Semua'}
+                                <StableButtonLabel
+                                    loading={logoutOtherMutation.isPending}
+                                    idle="Keluarkan Semua"
+                                    active="Memproses..."
+                                />
                             </Button>
                         </DialogFooter>
                     </form>
